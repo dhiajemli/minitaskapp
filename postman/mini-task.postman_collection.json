@@ -1,0 +1,160 @@
+{
+  "info": {
+    "name": "Mini-Task",
+    "description": "Tests de l'API Laravel Mini-Task (Phase 4). Les requêtes s'exécutent dans l'ordre : créer → lister → modifier → supprimer.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "tacheId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. GET - Lister les tâches",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Code 200 OK', () => pm.response.to.have.status(200));",
+          "pm.test('La réponse est un tableau', () => pm.expect(pm.response.json()).to.be.an('array'));"
+        ]}
+      }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/taches"
+      }
+    },
+    {
+      "name": "2. POST - Créer une tâche",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "const tache = pm.response.json();",
+          "pm.test('Code 201 Created', () => pm.response.to.have.status(201));",
+          "pm.test('La tâche a un id', () => pm.expect(tache.id).to.be.a('number'));",
+          "pm.test('Le libellé est correct', () => pm.expect(tache.libelle).to.eql('Apprendre Laravel'));",
+          "pm.test('terminee vaut false par défaut', () => pm.expect(tache.terminee).to.eql(false));",
+          "// On garde l'id pour les requêtes suivantes",
+          "pm.collectionVariables.set('tacheId', tache.id);"
+        ]}
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"libelle\": \"Apprendre Laravel\" }" },
+        "url": "{{baseUrl}}/taches"
+      }
+    },
+    {
+      "name": "2🔴 POST - Libellé vide (erreur 422)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Code 422 Unprocessable', () => pm.response.to.have.status(422));",
+          "pm.test('Erreur sur le champ libelle', () => pm.expect(pm.response.json().errors).to.have.property('libelle'));"
+        ]}
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"libelle\": \"\" }" },
+        "url": "{{baseUrl}}/taches"
+      }
+    },
+    {
+      "name": "3. PUT - Cocher la tâche (terminee = true)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "const tache = pm.response.json();",
+          "pm.test('Code 200 OK', () => pm.response.to.have.status(200));",
+          "pm.test('terminee vaut true', () => pm.expect(tache.terminee).to.eql(true));",
+          "pm.test('Le libellé n\\'a pas été effacé', () => pm.expect(tache.libelle).to.eql('Apprendre Laravel'));"
+        ]}
+      }],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"terminee\": true }" },
+        "url": "{{baseUrl}}/taches/{{tacheId}}"
+      }
+    },
+    {
+      "name": "3b. PUT - Modifier le libellé",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "const tache = pm.response.json();",
+          "pm.test('Code 200 OK', () => pm.response.to.have.status(200));",
+          "pm.test('Nouveau libellé', () => pm.expect(tache.libelle).to.eql('Apprendre Laravel et Vue'));",
+          "pm.test('terminee est toujours true', () => pm.expect(tache.terminee).to.eql(true));"
+        ]}
+      }],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"libelle\": \"Apprendre Laravel et Vue\" }" },
+        "url": "{{baseUrl}}/taches/{{tacheId}}"
+      }
+    },
+    {
+      "name": "3🔴 PUT - Tâche inexistante (erreur 404)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Code 404 Not Found', () => pm.response.to.have.status(404));"
+        ]}
+      }],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"terminee\": true }" },
+        "url": "{{baseUrl}}/taches/999999"
+      }
+    },
+    {
+      "name": "4. DELETE - Supprimer la tâche",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Code 200 OK', () => pm.response.to.have.status(200));",
+          "pm.test('Message de confirmation', () => pm.expect(pm.response.json().message).to.eql('Tâche supprimée avec succès'));"
+        ]}
+      }],
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/taches/{{tacheId}}"
+      }
+    },
+    {
+      "name": "4🔴 DELETE - Supprimer encore (erreur 404)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Code 404 Not Found', () => pm.response.to.have.status(404));"
+        ]}
+      }],
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/taches/{{tacheId}}"
+      }
+    }
+  ]
+}

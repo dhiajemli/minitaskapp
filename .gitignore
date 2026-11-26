@@ -1,0 +1,5 @@
+# macOS
+.DS_Store
+
+# Lien local vers l'espace de travail de l'application Postman (propre à chaque développeur)
+.postman/

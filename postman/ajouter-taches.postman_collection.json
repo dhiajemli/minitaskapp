@@ -1,0 +1,92 @@
+{
+  "info": {
+    "name": "Mini-Task - Ajouter des tâches de démo",
+    "description": "Ajoute 3 tâches (dont une terminée) pour tester l'affichage dans Vue.js. Contrairement à mini-task.postman_collection.json, elle ne supprime rien.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "idTerminee", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "POST - Faire les courses",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Code 201 Created', () => pm.response.to.have.status(201));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"libelle\": \"Faire les courses\" }" },
+        "url": "{{baseUrl}}/taches"
+      }
+    },
+    {
+      "name": "POST - Réviser Laravel",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Code 201 Created', () => pm.response.to.have.status(201));",
+        "pm.collectionVariables.set('idTerminee', pm.response.json().id);"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"libelle\": \"Réviser Laravel\" }" },
+        "url": "{{baseUrl}}/taches"
+      }
+    },
+    {
+      "name": "POST - Préparer la présentation Vue.js",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Code 201 Created', () => pm.response.to.have.status(201));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"libelle\": \"Préparer la présentation Vue.js\" }" },
+        "url": "{{baseUrl}}/taches"
+      }
+    },
+    {
+      "name": "PUT - Marquer « Réviser Laravel » comme terminée",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Code 200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('terminee vaut true', () => pm.expect(pm.response.json().terminee).to.eql(true));"
+      ]}}],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"terminee\": true }" },
+        "url": "{{baseUrl}}/taches/{{idTerminee}}"
+      }
+    },
+    {
+      "name": "GET - Vérifier la liste",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const taches = pm.response.json();",
+        "pm.test('Code 200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Au moins 3 tâches', () => pm.expect(taches.length).to.be.at.least(3));",
+        "pm.test('Exactement une tâche terminée parmi les 3 nouvelles', () => {",
+        "  const nouvelles = taches.slice(0, 3);",
+        "  pm.expect(nouvelles.filter(t => t.terminee).length).to.eql(1);",
+        "});"
+      ]}}],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/taches"
+      }
+    }
+  ]
+}
