@@ -1,5 +1,12 @@
-# Vue 3 + Vite
+# Mini-Task : frontend Vue.js
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Interface utilisateur de Mini-Task (Vue 3 + Vite + Axios).
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+Elle appelle l'API Laravel sur `http://127.0.0.1:8000/api`. Cette adresse est définie dans `src/services/tacheService.js`.
+
+```bash
+npm install     # installer les dépendances
+npm run dev     # lancer sur http://localhost:5173
+```
+
+👉 La description complète du projet, l'installation et l'API sont dans le [README principal](../../README.md).
